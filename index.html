@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>セキマネ演習室</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="questions.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap"><span class="mark" aria-hidden="true">SG</span> セキマネ演習室</div></header>
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">情報セキュリティマネジメント試験</p>
+    <h1>解いて、身につける。<br>セキマネ試験対策</h1>
+    <p>科目Aで基礎を確認し、科目Bで実務の場面に当てはめる。<br class="desktop"> 解答後はその場で解説を確認できます。</p>
+  </section>
+  <nav aria-label="演習モード">
+    <button type="button" data-mode="A" aria-pressed="true"><strong>科目A</strong><small>基礎知識</small></button>
+    <button type="button" data-mode="B" aria-pressed="false"><strong>科目B</strong><small>ケース問題</small></button>
+    <button type="button" data-mode="review" aria-pressed="false"><strong>復習</strong><small id="review-count">0 問</small></button>
+  </nav>
+  <section class="panel" aria-labelledby="question">
+    <div id="filter-row"><label for="topic">分野</label> <select id="topic"></select></div>
+    <p class="meta" id="position"></p>
+    <h2 id="question" tabindex="-1"></h2>
+    <p id="context" hidden></p>
+    <form id="quiz" hidden>
+      <fieldset id="choices"><legend class="sr-only">選択肢</legend></fieldset>
+      <p id="feedback" role="status" hidden></p>
+      <div class="actions">
+        <button type="submit" id="check" disabled>解答する</button>
+        <button type="button" id="next" hidden>次の問題</button>
+      </div>
+    </form>
+    <button type="button" id="restart" hidden>もう一度解く</button>
+    <p id="storage-note" hidden>このブラウザでは復習履歴を保存できません。ページを開いている間は復習できます。</p>
+  </section>
+</main>
+<footer class="wrap">オリジナル練習問題 · <a href="https://www.ipa.go.jp/shiken/kubun/sg/outline.html">IPAの試験情報</a> · <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/sg_fe/koukai/index.html">IPAの公開問題</a></footer>
+</body>
+</html>
