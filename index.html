@@ -3,42 +3,212 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>セキマネ演習室</title>
+<meta name="theme-color" content="#f6f8f7">
+<title>セキマネ演習室 | SG 試験対策</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="questions.js"></script>
+<script defer src="past-questions.js"></script>
+<script defer src="history-data.js"></script>
+<script defer src="common.js"></script>
+<script defer src="engine.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
-<header><div class="wrap"><span class="mark" aria-hidden="true">SG</span> セキマネ演習室</div></header>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M3 4v17h18M8 16v-5m5 5V4m5 12V8"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 15h2m4 0h2"/></symbol>
+  <symbol id="arr" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="go" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14M9 5H4v15h15v-5"/></symbol>
+  <symbol id="files" viewBox="0 0 24 24"><rect x="7" y="3" width="14" height="16" rx="2"/><path d="M3 7v13q0 2 2 2h12M11 8h6m-6 4h6m-6 4h3"/></symbol>
+  <symbol id="watch" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m6 2 2-2m-8 8 3-4"/></symbol>
+  <symbol id="rotate" viewBox="0 0 24 24"><path d="M3 5v6h6M3.5 11a9 9 0 1 1 1.4 7"/></symbol>
+  <symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4c5-4 9 4 15 0v11c-6 4-10-4-15 0"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#home"><span class="mark">SG</span>セキマネ演習室</a>
+    <nav aria-label="メイン">
+      <a href="#home" id="nav-home" aria-current="page"><svg><use href="#grid"/></svg>演習室</a>
+      <a href="#notes" id="nav-notes"><svg><use href="#book"/></svg>翔泳社ノート</a>
+      <a href="history.html"><svg><use href="#chart"/></svg>学習履歴</a>
+    </nav>
+    <button class="date-button" id="calendar"><svg><use href="#cal"/></svg><span id="countdown">試験日を設定</span></button>
+  </div>
+</header>
+<noscript>演習にはJavaScriptを有効にしてください。</noscript>
+<p class="wrap warning" id="storage-note" role="status" hidden>端末に保存できないデータがあります。ページを閉じると失われる場合があります。</p>
 <main class="wrap">
-  <section class="hero">
-    <p class="eyebrow">情報セキュリティマネジメント試験</p>
-    <h1>解いて、身につける。<br>セキマネ試験対策</h1>
-    <p>科目Aで基礎を確認し、科目Bで実務の場面に当てはめる。<br class="desktop"> 解答後はその場で解説を確認できます。</p>
-  </section>
-  <p><a href="history.html">過去問道場の学習履歴・成績分析</a></p>
-  <nav aria-label="演習モード">
-    <button type="button" data-mode="A" aria-pressed="true"><strong>科目A</strong><small>基礎知識</small></button>
-    <button type="button" data-mode="B" aria-pressed="false"><strong>科目B</strong><small>ケース問題</small></button>
-    <button type="button" data-mode="review" aria-pressed="false"><strong>復習</strong><small id="review-count">0 問</small></button>
-  </nav>
-  <section class="panel" aria-labelledby="question">
-    <div id="filter-row"><label for="topic">分野</label> <select id="topic"></select></div>
-    <p class="meta" id="position"></p>
-    <h2 id="question" tabindex="-1"></h2>
-    <p id="context" hidden></p>
-    <form id="quiz" hidden>
-      <fieldset id="choices"><legend class="sr-only">選択肢</legend></fieldset>
-      <p id="feedback" role="status" hidden></p>
-      <div class="actions">
-        <button type="submit" id="check" disabled>解答する</button>
-        <button type="button" id="next" hidden>次の問題</button>
+  <section id="home">
+    <div id="resumable" class="panel bar" hidden>
+      <div><strong>模擬試験を実施中</strong>　<span id="home-timer"></span></div>
+      <button class="primary" id="resume">続きから解く</button>
+    </div>
+    <div class="dashboard">
+      <section class="hero">
+        <img src="study.svg" alt="" width="312" height="230">
+        <div class="hero-text">
+          <div class="eyebrow"><span></span>今日のおすすめ</div>
+          <h1>弱点集中ドリル</h1>
+          <p id="focus-topics"></p>
+          <div class="actions">
+            <button class="start" id="focus">10問を解く <svg><use href="#arr"/></svg></button>
+            <span class="mix">科目A 8問 ＋ 科目B 2問</span>
+          </div>
+        </div>
+      </section>
+      <section class="panel snapshot">
+        <div class="line"><h2>過去問道場</h2><a href="history.html">成績を見る <svg><use href="#go"/></svg></a></div>
+        <div class="snapshot-body">
+          <div id="ring" class="ring"><strong id="rate"></strong></div>
+          <div><div id="last-date" class="sub"></div><strong id="last-score"></strong><div id="delta"></div></div>
+        </div>
+        <a href="history.html#pending" class="need"><span>不正解・未解答</span><b id="pending"></b><svg><use href="#go"/></svg></a>
+      </section>
+      <section class="panel bar publisher">
+        <div class="cover" aria-hidden="true"><span>SG</span></div>
+        <div class="book-title"><h2>翔泳社の問題集 <small>2027年版</small></h2>
+          <p id="book-status">出るとこだけ！ 予想＋過去問題集</p>
+        </div>
+        <div class="actions">
+          <a class="outline" id="open-book" href="https://www.shoeisha.co.jp/book/exam/9784798199436/exams/1605/questions/37612" target="_blank" rel="noopener noreferrer">問題を開く<svg><use href="#external"/></svg></a>
+          <a class="primary" id="record-book" href="#notes">結果を記録 <svg><use href="#arr"/></svg></a>
+        </div>
+      </section>
+    </div>
+
+    <section class="block">
+      <div class="line"><h2>演習メニュー</h2><span class="sub" id="bank-total"></span></div>
+      <div class="menu">
+        <button data-mode="A"><span class="tile aqua"><svg><use href="#book"/></svg></span><svg><use href="#go"/></svg><strong>科目A</strong><small id="count-a"></small></button>
+        <button data-mode="B"><span class="tile blue"><svg><use href="#files"/></svg></span><svg><use href="#go"/></svg><strong>科目B</strong><small id="count-b"></small></button>
+        <button data-mode="mock"><span class="tile violet"><svg><use href="#watch"/></svg></span><svg><use href="#go"/></svg><strong>模擬試験</strong><small id="mock-status">60問・120分</small></button>
+        <button data-mode="review"><span class="tile orange"><svg><use href="#rotate"/></svg></span><svg><use href="#go"/></svg><strong>復習</strong><small id="review-count"></small></button>
       </div>
-    </form>
-    <button type="button" id="restart" hidden>もう一度解く</button>
-    <p id="storage-note" hidden>このブラウザでは復習履歴を保存できません。ページを開いている間は復習できます。</p>
+      <div class="panel bar past-drill">
+        <div><h2>過去問道場から厳選 <small id="past-count"></small></h2><p id="past-info"></p></div>
+        <div class="actions">
+          <a class="link" href="https://www.sg-siken.com/sgkakomon.php" rel="noopener noreferrer" target="_blank">道場を開く <svg><use href="#external"/></svg></a>
+          <button class="outline" id="past-start">過去問を解く <svg><use href="#arr"/></svg></button>
+        </div>
+      </div>
+      <div class="study-trace" id="trace" hidden><span id="trace-label"></span><progress id="seen"></progress><span id="done"></span></div>
+    </section>
+    <section class="block">
+      <div class="line"><h2>直前チェック</h2><button class="link" id="calc">稼働率・IP計算を解く <svg><use href="#arr"/></svg></button></div>
+      <div class="panel tips">
+        <details><summary>稼働率の計算 <small>直列・並列・修復時間</small></summary>
+          <p>全ての装置が必要なら、稼働率を掛ける。片方だけでよければ、両方とも止まる確率を1から引く。故障が独立で、切替えが確実な場合に使う。</p>
+          <p>各90%の2台なら、直列は 0.9 × 0.9 ＝ 81%、並列は 1 − 0.1 × 0.1 ＝ 99%。</p>
+          <p>1台の稼働率は MTBF ÷ (MTBF ＋ MTTR)。平均稼働時間を、稼働と修復を合わせた時間で割る。</p></details>
+        <details><summary>IPv4の計算 <small>ネットワークとホスト</small></summary>
+          <p>/26 のホスト部は 32 − 26 ＝ 6ビット。2の6乗で64個ずつ区切る。末尾が142なら128〜191の範囲。</p>
+          <p>先頭の128はネットワークアドレス、末尾の191はブロードキャストアドレス。ホストに使えるのは129〜190の62個。</p></details>
+        <details><summary>科目Bの読み方 <small>誰が、いつ、何をするか</small></summary>
+          <p>最初に設問で求められている判断を確認。本文から担当者、期限の起点、例外条件を拾い、条件に合わない選択肢から消す。</p>
+          <p>例として、10時に停止し、9時のデータで12時に復旧した場合、復旧にかかった時間は2時間（RTOと比較）、失ったデータは1時間分（RPOと比較）。</p>
+          <button class="link" id="case-drill">事例を3問解く <svg><use href="#arr"/></svg></button></details>
+        <details><summary>システム監査 <small>証拠・独立性・改善</small></summary><p>「処理漏れ」の確認は、処理すべき対象の一覧から実際の処理記録をたどる。「架空の処理」なら逆に、記録から元の申請へ戻る。</p>
+          <p>改善は被監査部門が実施し、監査人は実施状況と効果を確認する。</p><button class="link" id="audit-drill">監査の問題を解く <svg><use href="#arr"/></svg></button></details>
+      </div>
+    </section>
+    <section class="panel bar official">
+      <div><h2>IPA 令和8年度 公開問題</h2><p>科目A 12問・科目B 3問。公式の問題冊子を別タブで開いて解答できます。</p></div>
+      <div class="actions"><a class="link" href="https://www.ipa.go.jp/shiken/mondai-kaiotu/sg_fe/koukai/rcu1hd0000012qj6-att/2026r08_sg_qs.pdf" rel="noopener noreferrer" target="_blank">問題冊子 <svg><use href="#external"/></svg></a>
+        <a class="outline" href="#sheet">解答用紙を開く</a></div>
+    </section>
+  </section>
+
+  <section id="notes" class="page" hidden>
+    <h1>翔泳社ノート</h1>
+    <p>『出るとこだけ！』2027年版のWebアプリで解いた結果を、このブラウザに記録します。</p>
+    <div class="cols">
+      <section class="panel">
+        <div class="line"><h2 id="note-heading">結果を記録</h2><a class="link" href="https://www.shoeisha.co.jp/book/exam/9784798199436" target="_blank" rel="noopener noreferrer">Webアプリ <svg><use href="#external"/></svg></a></div>
+        <form id="note-form">
+          <label for="book-url">翔泳社の問題URL</label>
+          <input id="book-url" type="url" required autocomplete="off" placeholder="問題ページのURLを貼り付け">
+          <div class="line"><a id="visit" class="link" target="_blank" rel="noopener noreferrer">この問題を開く <svg><use href="#external"/></svg></a><button type="button" id="reset-link" class="link">指定の問題に戻す</button></div>
+          <p class="sub">SHOEISHA iDでログイン後に開いてください。別の問題もURLを貼り付けて記録できます。</p>
+          <label for="note-topic">分野</label><select id="note-topic"></select>
+          <label for="memo">復習メモ（任意）</label><textarea id="memo" rows="2" maxlength="180" placeholder="例　誰が是正を行うかを混同した"></textarea>
+          <fieldset class="verdict"><legend>解いた結果</legend>
+            <label><input type="radio" name="verdict" value="ok" required>○ 正解</label>
+            <label><input type="radio" name="verdict" value="unsure">△ 迷った</label>
+            <label><input type="radio" name="verdict" value="wrong">× 不正解</label>
+          </fieldset>
+          <button class="primary wide" type="submit">結果を保存</button>
+          <p id="saved" role="status"></p>
+        </form>
+      </section>
+      <section class="panel"><div class="line"><h2>記録した問題</h2><button type="button" class="link" id="new-note">＋ 新規</button></div>
+        <p id="notes-total"></p><label class="toggle"><input type="checkbox" id="weak-only"> 迷った・不正解だけ</label>
+        <div id="notebook"></div>
+      </section>
+    </div>
+  </section>
+
+  <section id="sheet" class="page" hidden>
+    <h1>令和8年度 公開問題</h1>
+    <p>IPAの問題冊子を見ながら、選択肢の記号を入力してください。入力内容はこのブラウザに保存されます。</p>
+    <div class="panel">
+      <div class="line"><a class="primary" href="https://www.ipa.go.jp/shiken/mondai-kaiotu/sg_fe/koukai/rcu1hd0000012qj6-att/2026r08_sg_qs.pdf" target="_blank" rel="noopener noreferrer">問題冊子 <svg><use href="#external"/></svg></a><span id="ipa-score" role="status"></span></div>
+      <div id="ipa-options"></div>
+      <div class="actions"><button class="primary" id="ipa-grade">採点する</button><button class="outline" id="ipa-reset">最初から解く</button><a class="link" href="https://www.ipa.go.jp/shiken/mondai-kaiotu/sg_fe/koukai/rcu1hd0000012qj6-att/2026r08_sg_ans.pdf" target="_blank" rel="noopener noreferrer">IPAの解答例 <svg><use href="#external"/></svg></a></div>
+      <p class="sub">出典　IPA「令和8年度 情報セキュリティマネジメント試験 公開問題・解答例」。未解答は正解数に含めません。</p>
+    </div>
+  </section>
+
+  <section id="session" class="narrow" hidden>
+    <div class="line session-head"><button class="link" id="back">← 演習室へ</button><strong id="mode-title"></strong><span id="timer" role="timer"></span></div>
+    <section class="panel">
+      <div class="line"><span class="meta" id="position"></span><button type="button" class="flag" id="mark" aria-pressed="false"><svg><use href="#flag"/></svg>見直す</button></div>
+      <progress id="progress" aria-label="問題の位置"></progress>
+      <p id="context" hidden></p>
+      <h2 id="question" tabindex="-1"></h2>
+      <p class="source" id="question-source" hidden></p>
+      <form id="quiz">
+        <fieldset id="choices"><legend class="sr-only">選択肢</legend></fieldset>
+        <div id="feedback" role="status" hidden></div>
+        <div class="actions" id="practice-actions">
+          <button class="primary" id="check" disabled>解答する</button>
+          <button class="primary" type="button" id="next" hidden>次の問題</button>
+        </div>
+        <div class="actions" id="exam-actions" hidden>
+          <button class="outline" type="button" id="prev">前へ</button>
+          <button class="outline" type="button" id="jump">解答一覧</button>
+          <button class="primary" type="button" id="forward">次へ</button>
+        </div>
+      </form>
+      <div class="line" id="exam-bottom" hidden><button class="link" id="clear-choice">選択を解除</button><button class="link" id="finish">終了して採点</button></div>
+    </section>
+  </section>
+  <section id="result" class="narrow page" hidden>
+    <section class="panel">
+      <span class="meta" id="result-type"></span><h1 id="score" tabindex="-1"></h1>
+      <div id="breakdown"></div>
+      <p id="grading" class="sub" hidden>この演習は単純正答率で集計します。本試験のIRTによる評価点への換算や合否判定は行いません。</p>
+      <div class="actions">
+        <button class="primary" id="retry">要復習を解き直す</button>
+        <button class="outline" id="restart">もう一度解く</button>
+        <a class="link" href="#home">演習室に戻る</a>
+      </div>
+    </section>
+    <div class="line result-head"><h2>解答と解説</h2><label class="toggle"><input id="review-only" type="checkbox"> 要復習だけ</label></div>
+    <div id="answers"></div>
   </section>
 </main>
-<footer class="wrap">オリジナル練習問題 · <a href="https://www.ipa.go.jp/shiken/kubun/sg/outline.html">IPAの試験情報</a> · <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/sg_fe/koukai/index.html">IPAの公開問題</a></footer>
+<footer class="wrap">
+  <span>セキマネ演習室</span>
+  <a href="https://www.ipa.go.jp/shiken/kubun/sg/outline.html">IPA 試験情報</a>
+  <a href="https://www.ipa.go.jp/shiken/mondai-kaiotu/sg_fe/koukai/index.html">公開問題</a>
+</footer>
+<dialog id="modal" aria-labelledby="dialog-title">
+  <div class="line"><h2 id="dialog-title"></h2><button class="icon" id="close-modal" aria-label="閉じる"><svg><use href="#close"/></svg></button></div>
+  <div id="dialog-body"></div>
+</dialog>
 </body>
 </html>
